@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tandem Lane Cycles: bike repairs with clear prices</title>
+<meta name="description" content="Demo website for a fictional bike repair shop, with a repair price calculator.">
+<style>
+:root{--paper:#F2F5EC;--ink:#12241C;--green:#1D4B39;--mist:#DCE6D3;--vis:#FF6E30;--line:#B9C7B2;--soft:#44584D}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:17px/1.6 "Segoe UI Variable Text","Segoe UI","Avenir Next",system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+h1,h2,h3{font-family:"Segoe UI Variable Display","Segoe UI","Avenir Next",system-ui,sans-serif;font-weight:800;letter-spacing:-.025em;line-height:1.05;text-wrap:balance}
+a{color:inherit}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+.skip{position:absolute;left:-999px}.skip:focus{left:20px;top:12px;background:var(--ink);color:#fff;padding:8px 14px;z-index:9}
+:focus-visible{outline:3px solid var(--vis);outline-offset:3px}
+header{padding:20px 0}
+header .wrap{display:flex;align-items:center;gap:28px}
+.mark{font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none;margin-right:auto}
+nav{display:flex;gap:24px}nav a{text-decoration:none;font-weight:600;font-size:16px}nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.btn{display:inline-block;background:var(--vis);color:var(--ink);font-family:inherit;font-weight:700;font-size:17px;line-height:1;padding:16px 24px;border:0;border-radius:8px;text-decoration:none;cursor:pointer}
+.btn:hover{background:#FF8650}.btn:active{transform:translateY(1px)}
+.hero{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center;padding:48px 0 80px}
+.hero h1{font-size:clamp(40px,5.6vw,70px)}
+.hero p{font-size:20px;max-width:32ch;margin:22px 0 30px;color:var(--soft)}
+.status{margin-top:22px;font-size:16px;font-weight:600}
+.status i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#A33;margin-right:9px}.status.open i{background:#2F9E5B}
+.bike{width:100%;height:auto}
+.wheel{transform-box:fill-box;transform-origin:center;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.wheel{animation:none}html{scroll-behavior:auto}}
+.prices{background:var(--green);color:#fff;padding:80px 0}
+.prices h2,.how h2,.visit h2{font-size:clamp(32px,4vw,48px)}
+.lead{max-width:56ch;margin-top:14px;color:#D3E2D8}
+.calc{display:grid;grid-template-columns:1.35fr 1fr;gap:40px;margin-top:40px;align-items:start}
+fieldset{border:0;padding:0}legend{font-weight:700;margin-bottom:12px;padding:0}
+.job{display:grid;grid-template-columns:24px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid #3F6C59;cursor:pointer}
+.job:last-child{border-bottom:1px solid #3F6C59}
+.job input,.type input{width:22px;height:22px;accent-color:var(--vis);margin:0}
+.job small{display:block;color:#BFD4C7;font-size:15px}.job b{font-variant-numeric:tabular-nums}
+.job:has(input:disabled){opacity:.55;cursor:default}
+.type{display:flex;gap:26px;margin-bottom:28px;flex-wrap:wrap}.type label{display:flex;gap:10px;align-items:center;cursor:pointer}
+.ticket{background:var(--paper);color:var(--ink);border-radius:12px;padding:28px;position:sticky;top:24px}
+.sum{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px}
+.sum strong{font-size:46px;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.ticket label.f{display:block;font-weight:600;font-size:16px;margin-top:14px}
+.ticket select,.ticket input[type=text]{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid #8CA092;border-radius:8px;padding:12px;margin-top:6px}
+.ticket .btn{width:100%;margin-top:20px}
+.msg{margin-top:14px;font-size:16px;min-height:1.6em}.msg.bad{color:#A12B12;font-weight:600}
+.how{padding:88px 0}
+.how ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:36px;counter-reset:s}
+.how li{counter-increment:s;border-top:3px solid var(--ink);padding-top:18px}
+.how li::before{content:counter(s);font-weight:800;font-size:22px}
+.how h3{font-size:24px;margin:6px 0 8px}.how p{color:var(--soft)}
+.visit{background:var(--mist);padding:80px 0}
+.visit .wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.visit p{margin-top:16px;max-width:40ch;color:var(--soft)}
+table{width:100%;border-collapse:collapse}td{padding:11px 10px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+tr.today td{background:var(--ink);color:#fff;font-weight:700}
+footer{padding:36px 0;font-size:16px;color:var(--soft)}
+@media (max-width:820px){nav{display:none}.hero,.calc,.visit .wrap,.how ol{grid-template-columns:1fr}.hero{padding:20px 0 56px;gap:28px}.prices,.how,.visit{padding:60px 0}.ticket{position:static;padding:22px}header .btn{padding:13px 18px;font-size:16px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#prices">Skip to prices</a>
+<header><div class="wrap">
+  <a class="mark" href="#top">Tandem Lane Cycles</a>
+  <nav aria-label="Main"><a href="#prices">Prices</a><a href="#how">How it works</a><a href="#visit">Opening hours</a></nav>
+  <a class="btn" href="#prices">Get a price</a>
+</div></header>
+<main id="top">
+<section class="wrap hero">
+  <div>
+    <h1>Know the price before we touch your bike.</h1>
+    <p>Pick what needs fixing, see the cost and the day it will be ready. No surprises at the counter.</p>
+    <a class="btn" href="#prices">Get a price</a>
+    <div class="status" id="status"><i></i><span></span></div>
+  </div>
+  <svg class="bike" viewBox="0 0 540 350" role="img" aria-label="Drawing of a city bike">
+    <defs><g id="w"><circle r="88" fill="none" stroke="#12241C" stroke-width="11"/><g stroke="#8CA092" stroke-width="2"><path d="M0-82V82M-82 0H82M-58-58 58 58M-58 58 58-58M-31-76 31 76M31-76-31 76M-76-31 76 31M-76 31 76-31"/></g><circle cx="0" cy="-74" r="5" fill="#FF6E30"/><circle r="9" fill="#12241C"/></g></defs>
+    <path d="M20 331H520" stroke="#B9C7B2" stroke-width="5" stroke-linecap="round"/>
+    <g transform="translate(125 236)"><g class="wheel"><use href="#w"/></g></g>
+    <g transform="translate(420 236)"><g class="wheel"><use href="#w"/></g></g>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M125 236 214 118 368 112 252 240 125 236M252 240 206 88" stroke="#1D4B39" stroke-width="13"/>
+      <path d="M420 236 362 82" stroke="#1D4B39" stroke-width="13"/>
+      <path d="M362 82 352 58 388 48M176 86H236" stroke="#12241C" stroke-width="13"/>
+      <circle cx="252" cy="240" r="25" stroke="#FF6E30" stroke-width="8"/>
+      <path d="M252 240 276 282M262 284H292M252 240 228 198M214 196H242" stroke="#12241C" stroke-width="8"/>
+    </g>
+  </svg>
+</section>
+<section class="prices" id="prices"><div class="wrap">
+  <h2>What does your bike need?</h2>
+  <p class="lead">Tick everything that applies. Prices include labour and small parts.</p>
+  <form class="calc" id="calc" novalidate>
+    <div>
+      <fieldset class="type"><legend>Type of bike</legend>
+        <label><input type="radio" name="type" value="0" checked> City, road or kids</label>
+        <label><input type="radio" name="type" value="15"> E-bike (+ €15)</label></fieldset>
+      <fieldset id="jobs"><legend>Repairs</legend></fieldset>
+    </div>
+    <div class="ticket">
+      <div class="sum"><span>Your price</span><strong id="price">€0</strong></div>
+      <p id="time">Choose at least one repair.</p>
+      <label class="f" for="day">Drop-off day</label><select id="day"></select>
+      <label class="f" for="name">Your name</label><input type="text" id="name" autocomplete="off" maxlength="60">
+      <button class="btn" type="submit">Request this repair</button>
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+  </form>
+</div></section>
+<section class="how wrap" id="how">
+  <h2>From flat tyre to first ride</h2>
+  <ol><li><h3>Choose</h3><p>Pick your repairs and a day. The price you see is the price you pay.</p></li>
+  <li><h3>Drop off</h3><p>Bring your bike in the morning. If we find anything else, we ask before we fix it.</p></li>
+  <li><h3>Ride home</h3><p>Small repairs are ready the same day, larger ones on the next open day.</p></li></ol>
+</section>
+<section class="visit" id="visit"><div class="wrap">
+  <div><h2>Opening hours</h2><p>Come by without an appointment for small repairs. For a full service, please request a day first.</p><p>Closed on 25 and 26 December and 1 January.</p></div>
+  <table id="hours"><tbody></tbody></table>
+</div></section>
+</main>
+<footer><div class="wrap">Demo project. Tandem Lane Cycles is a fictional business, and requests are not sent anywhere.</div></footer>
+<script>
+const JOBS=[["flat","Flat tyre","New tube included",18,20],["brake","Brake adjustment","Front and rear",25,30],["gear","Gear tuning","Smooth, quiet shifting",30,40],["chain","New chain","Chain included",45,30],["wheel","Wheel truing","Per bike, both wheels",35,45],["full","Full service","Includes brakes and gears",89,120]];
+const HOURS={0:null,1:null,2:[9,18],3:[9,18],4:[9,18],5:[9,18],6:[10,14]},SAME_DAY=90;
+const DAY=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const $=s=>document.querySelector(s);
+const fmt=d=>d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+const HOLIDAYS=["12-25","12-26","01-01"];
+const hoursOn=x=>HOLIDAYS.includes(String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0"))?null:HOURS[x.getDay()];
+const nextOpen=(d,n=1)=>{const x=new Date(d);x.setDate(x.getDate()+n);while(!hoursOn(x))x.setDate(x.getDate()+1);return x};
+$("#jobs").insertAdjacentHTML("beforeend",JOBS.map(([id,n,t,p])=>`<label class="job"><input type="checkbox" value="${id}"><span>${n}<small>${t}</small></span><b>€${p}</b></label>`).join(""));
+const box=id=>$(`#jobs input[value=${id}]`),days=[];
+let d=new Date();d.setHours(12,0,0,0);for(let i=0;i<6;i++){d=nextOpen(d);days.push(d)}
+$("#day").innerHTML=days.map((x,i)=>`<option value="${i}">${fmt(x)}</option>`).join("");
+function quote(){
+  const full=box("full").checked;
+  for(const id of["brake","gear"]){const b=box(id);b.disabled=full;if(full)b.checked=false}
+  const on=JOBS.filter(j=>box(j[0]).checked),min=on.reduce((s,j)=>s+j[4],0);
+  const price=on.length?on.reduce((s,j)=>s+j[3],0)+Number($("input[name=type]:checked").value):0;
+  const drop=days[$("#day").value],ready=min<=SAME_DAY?drop:nextOpen(drop);
+  $("#price").textContent="€"+price;
+  $("#time").textContent=on.length?`About ${min} minutes of work. Ready on ${fmt(ready)}.`:"Choose at least one repair.";
+  return{on,price,ready};
+}
+$("#calc").addEventListener("input",()=>{quote();$("#msg").textContent="";$("#msg").className="msg"});
+$("#calc").addEventListener("submit",e=>{e.preventDefault();const q=quote(),m=$("#msg"),n=$("#name").value.trim();
+  if(!q.on.length||!n){m.className="msg bad";m.textContent=q.on.length?"Please enter your name.":"Please choose at least one repair.";(q.on.length?$("#name"):box("flat")).focus();return}
+  m.className="msg";m.textContent=`Thanks, ${n}. Your repair for €${q.price} would be ready on ${fmt(q.ready)}. This is a demo, so nothing was sent.`});
+const now=new Date(),h=hoursOn(now),t=now.getHours()+now.getMinutes()/60,open=!!h&&t>=h[0]&&t<h[1];
+$("#status").classList.toggle("open",open);
+const no=h&&t<h[0]?now:nextOpen(now);
+$("#status span").textContent=open?`Open now until ${h[1]}:00`:`Closed now, opens ${no===now?"today":DAY[no.getDay()]} at ${HOURS[no.getDay()][0]}:00`;
+$("#hours tbody").innerHTML=[1,2,3,4,5,6,0].map(i=>`<tr${i===now.getDay()?' class="today"':""}><td>${DAY[i]}</td><td>${HOURS[i]?HOURS[i].map(x=>String(x).padStart(2,"0")+":00").join(" to "):"Closed"}</td></tr>`).join("");
+quote();
+</script>
+</body>
+</html>
